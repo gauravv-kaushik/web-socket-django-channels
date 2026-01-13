@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat App</title>
+  </head>
+  <body>
+    <h1>HOME PAGE</h1>
+    <textarea name="" id="" cols="100" rows="20">
+      {% for chat in chats %}
+        {{ chat.content }}
+      {% endfor %}
+    </textarea>
+    <textarea name="" id="chat-log" cols="100" rows="20"> </textarea>
+    <br /><br />
+    <input type="text" id="message-input" size="100" /><br /><br />
+    <button id="send-btn">Send</button>
+    {{ group | json_script:"group-name" }}
+    <script>
+      const groupName = JSON.parse(
+        document.getElementById("group-name").textContent
+      );
+      // const ws = new WebSocket("ws://127.0.0.1:8000/ws/sc/");
+      const ws = new WebSocket(
+        "ws://" + window.location.host + "/ws/jc/" + groupName + "/"
+      );
+      ws.onopen = function (event) {
+        console.log("WebSocket is open now.");
+      };
+      ws.onmessage = function (event) {
+        const data = JSON.parse(event.data);
+        console.log("data", data);
+        const chatLog = document.getElementById("chat-log");
+        chatLog.value += `${data.message} (from ${data.user})\n`;
+      };
+      ws.onclose = function (event) {
+        console.log("WebSocket is closed now.");
+      };
+      ws.onerror = function (error) {
+        console.log("WebSocket error: " + error);
+      };
+
+      document.getElementById("send-btn").onclick = function () {
+        const messageInput = document.getElementById("message-input");
+        const message = messageInput.value;
+        ws.send(JSON.stringify({ message }));
+        messageInput.value = "";
+      };
+    </script>
+  </body>
+</html>
